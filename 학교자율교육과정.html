@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 효양고 자율교육과정</title>
+    <!-- QR코드 생성 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root { --bg: #f3f4f6; --card-bg: #ffffff; --text: #212529; }
+        body { font-family: 'Malgun Gothic', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; padding-bottom: 120px; }
+        header { text-align: center; margin-bottom: 25px; }
+        h1 { margin: 0; color: #1e3a8a; font-size: 2rem; font-weight: bold; }
+        .container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 25px; }
+        
+        /* 입력 폼 */
+        .form-box { background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .form-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        input, select, button { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        
+        input.input-num { flex: 0.5; min-width: 80px; } 
+        input.input-name { flex: 1; min-width: 110px; } 
+        select { flex: 1; min-width: 130px; background-color: #fff; }
+        input.input-custom { flex: 1; min-width: 150px; display: none; border: 1px solid #ffb300; background-color: #fffdf2; } 
+        input.input-text { flex: 3; min-width: 250px; }
+        
+        button { background: #1e3a8a; color: white; border: none; cursor: pointer; font-weight: bold; min-width: 80px; padding: 12px 20px; }
+        button:hover { background: #111827; }
+
+        .workspace { display: flex; flex-direction: column; gap: 25px; }
+
+        /* 대기실 */
+        .pool-section { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .pool-title { font-size: 1.2rem; font-weight: bold; margin-top: 0; margin-bottom: 15px; color: #4b5563; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px;}
+        .drop-zone { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 15px; min-height: 80px; padding: 10px; border-radius: 8px; background: #f9fafb; border: 2px dashed #e5e7eb; }
+
+        /* 카드 스타일 */
+        .card { background: var(--card-bg); padding: 15px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 6px solid #ccc; position: relative; }
+        .arch { border-left-color: #e74c3c; background-color: #fdf2f2; }
+        .design { border-left-color: #3498db; background-color: #eaf2f8; }
+        .craft { border-left-color: #2ecc71; background-color: #eafaf1; }
+        .etc { border-left-color: #9b59b6; background-color: #f5eeec; } 
+        
+        .card-name { font-weight: bold; font-size: 1.1rem; margin-bottom: 5px; color: #111; }
+        .card-tag { display: inline-block; padding: 3px 8px; font-size: 0.8rem; border-radius: 4px; font-weight: bold; margin-bottom: 10px; }
+        .tag-arch { background: #e74c3c; color: white; }
+        .tag-design { background: #3498db; color: white; }
+        .tag-craft { background: #2ecc71; color: white; }
+        .tag-etc { background: #9b59b6; color: white; }
+        .card-text { font-size: 0.95rem; color: #555; line-height: 1.4; word-break: break-all; margin-bottom: 35px; }
+
+        .move-select { position: absolute; bottom: 12px; right: 12px; left: 12px; padding: 5px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; background-color: #fff; color: #334155; }
+
+        /* 10개 모둠 그리드 */
+        .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .team-box { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .team-title { font-size: 1.1rem; font-weight: bold; margin-top: 0; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 2px solid #3b82f6; color: #1e3a8a; }
+        .team-box .drop-zone { grid-template-columns: 1fr; min-height: 120px; flex-grow: 1; }
+
+        /* 우하단 고정 QR코드 */
+        .floating-qr { position: fixed; bottom: 20px; right: 20px; background: white; padding: 12px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); text-align: center; border: 2px solid #1e3a8a; z-index: 9999; }
+        .floating-qr p { margin: 5px 0 0 0; font-size: 0.8rem; font-weight: bold; color: #1e3a8a; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🏫 2026 효양고 자율교육과정</h1>
+        <p style="color:#666; margin:8px 0 0 0;">건축·디자인·공예반 모둠 구성을 위해 학번, 이름, 진로 분야와 탐구 주제를 적어주세요.</p>
+    </header>
+
+    <div class="form-box">
+        <div class="form-group">
+            <input type="text" id="studentNum" class="input-num" placeholder="학번" maxlength="5" required>
+            <input type="text" id="studentName" class="input-name" placeholder="이름" required>
+            <select id="majorTag" onchange="toggleCustomInput()">
+                <option value="arch">🏗️ 건축</option>
+                <option value="design">🎨 디자인</option>
+                <option value="craft">🏺 공예</option>
+                <option value="etc">✏️ 기타 (직접 입력)</option>
+            </select>
+            <input type="text" id="customMajor" class="input-custom" placeholder="진로 분야 입력">
+            <input type="text" id="interestText" class="input-text" placeholder="관심 분야나 탐구하고 싶은 주제를 자유롭게 적으세요." required>
+            <button onclick="addCard()">등록</button>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <div class="pool-section">
+            <div class="pool-title">📥 학생 진로 현황 (대기실) <span style="font-size:0.85rem; font-weight:normal; color:#ea580c; margin-left:10px;">*내 카드의 하단 메뉴를 선택하면 해당 모둠으로 직접 이동합니다!</span></div>
+            <div class="drop-zone" id="poolZone"></div>
+        </div>
+
+        <div class="teams-grid">
+            <script>
+                for (let i = 1; i <= 10; i++) {
+                    document.write(`
+                        <div class="team-box">
+                            <div class="team-title">👥 ${i} 모둠</div>
+                            <div class="drop-zone" id="team${i}"></div>
+                        </div>
+                    `);
+                }
+            </script>
+        </div>
+    </div>
+</div>
+
+<div class="floating-qr">
+    <div id="qrcode"></div>
+    <p>스마트폰 접속 QR</p>
+</div>
+
+<script>
+    let cardCount = 0;
+
+    // ★★★ 중요: 아래 큰따옴표 안에 선생님 코드펜의 '진짜 학생용 주소(/full/이 들어간 주소)'를 꼭 직접 적어주세요!
+    const myRealUrl = "https://codepen.io/지정된_주소/full/랜덤코드"; 
+
+    window.addEventListener('load', function() {
+        document.getElementById("qrcode").innerHTML = ""; // 초기화
+        new QRCode(document.getElementById("qrcode"), {
+            text: myRealUrl, // 강제로 고정된 주소를 읽도록 변경
+            width: 100,
+            height: 100,
+            colorDark : "#1e3a8a",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+    });
+
+    function toggleCustomInput() {
+        const majorSelect = document.getElementById('majorTag').value;
+        const customInput = document.getElementById('customMajor');
+        if (majorSelect === 'etc') {
+            customInput.style.display = 'inline-block';
+            customInput.focus();
+        } else {
+            customInput.style.display = 'none';
+        }
+    }
+
+    function addCard() {
+        const num = document.getElementById('studentNum').value.trim();
+        const name = document.getElementById('studentName').value.trim();
+        const major = document.getElementById('majorTag').value;
+        const text = document.getElementById('interestText').value.trim();
+        let majorText = "";
+
+        if (major === 'etc') {
+            const customValue = document.getElementById('customMajor').value.trim();
+            if (!customValue) { alert('기타 진로 분야를 직접 입력해주세요!'); return; }
+            majorText = customValue;
+        } else {
+            const selectEl = document.getElementById('majorTag');
+            majorText = selectEl.options[selectEl.selectedIndex].text.substring(3);
+        }
+
+        if(!num || !name || !text) { alert('학번, 이름, 탐구 주제를 모두 입력해주세요!'); return; }
+
+        cardCount++;
+        const pool = document.getElementById('poolZone');
+        const newCard = document.createElement('div');
+        newCard.className = `card ${major}`;
+        newCard.id = `student-card-${cardCount}`;
+        
+        newCard.innerHTML = `
+            <div class="card-name">${num} ${name}</div>
+            <span class="card-tag tag-${major}">${majorText}</span>
+            <div class="card-text">${text}</div>
+            <select class="move-select" onchange="moveCard('${newCard.id}', this.value)">
+                <option value="poolZone">📍 대기실 위치</option>
+                <option value="team1">➡️ 1 모둠으로 이동</option>
+                <option value="team2">➡️ 2 모둠으로 이동</option>
+                <option value="team3">➡️ 3 모둠으로 이동</option>
+                <option value="team4">➡️ 4 모둠으로 이동</option>
+                <option value="team5">➡️ 5 모둠으로 이동</option>
+                <option value="team6">➡️ 6 모둠으로 이동</option>
+                <option value="team7">➡️ 7 모둠으로 이동</option>
+                <option value="team8">➡️ 8 모둠으로 이동</option>
+                <option value="team9">➡️ 9 모둠으로 이동</option>
+                <option value="team10">➡️ 10 모둠으로 이동</option>
+            </select>
+        `;
+        pool.insertBefore(newCard, pool.firstChild);
+
+        document.getElementById('studentNum').value = '';
+        document.getElementById('studentName').value = '';
+        document.getElementById('interestText').value = '';
+        document.getElementById('customMajor').value = '';
+        document.getElementById('majorTag').value = 'arch';
+        document.getElementById('customMajor').style.display = 'none';
+    }
+
+    function moveCard(cardId, targetZoneId) {
+        const card = document.getElementById(cardId);
+        const targetZone = document.getElementById(targetZoneId);
+        if (card && targetZone) { targetZone.appendChild(card); }
+    }
+</script>
+</body>
+</html>
